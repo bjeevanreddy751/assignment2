@@ -1,7 +1,7 @@
-# Campus Helpdesk Assistant 🎓
-> An intelligent multi-agent campus advisory system built with **CrewAI**, **LangGraph**, the **A2A (Agent-to-Agent) Protocol**, and **n8n** workflow automation. Answers student queries on attendance, examinations, fees, and library regulations using official college documents with strict citation grounding, conflicting circular detection, human-in-the-loop staff escalation, and real email receipt verification.
+# UniHelp Desk 🎓
+> An intelligent multi-agent student advisory system built with **CrewAI**, **LangGraph**, the **A2A (Agent-to-Agent) Protocol**, and **n8n** workflow automation. Answers student queries on attendance, examinations, fees, and library regulations using official college documents with strict citation grounding, conflicting circular detection, human-in-the-loop staff escalation, and real email receipt verification.
 
-**Repository URL**: [https://github.com/Harshavardhan0507/AGENTIC_2.git](https://github.com/Harshavardhan0507/AGENTIC_2.git)
+**Repository URL**: [https://github.com/bjeevanreddy751/assignment2.git](https://github.com/bjeevanreddy751/assignment2.git)
 
 ---
 
@@ -36,7 +36,7 @@ In practical university operations:
 2. **Missing Evidence & Regulatory Gaps**: Students sometimes ask about scenarios that existing documents do not address (e.g., mid-semester withdrawal fee refunds). Automated bots typically speculate instead of admitting policy gaps.
 3. **Accountability & Email Verification**: Automated advice delivered to students requires human sign-off for borderline cases, and delivery cannot rely on a naive "send-node success" flag—actual message delivery into the student's inbox must be physically verified.
 
-The **Campus Helpdesk Assistant** solves this through a tri-agent architecture, cross-process A2A audit, LangGraph routing, human-in-the-loop staff escalation, n8n integration, and cryptographic inbox receipt verification.
+The **UniHelp Desk** solves this through a tri-agent architecture, cross-process A2A audit, LangGraph routing, human-in-the-loop staff escalation, n8n integration, and cryptographic inbox receipt verification.
 
 ---
 
@@ -47,14 +47,14 @@ The system deploys three distinct, specialized agents:
 | Agent Name | CrewAI Role | Goal | Key Responsibilities |
 | :--- | :--- | :--- | :--- |
 | **Enquiry Agent** | Frontline Campus Enquiry Specialist | Categorize inquiry, formulate semantic queries, and gather official passages using hybrid RAG. | • Natural language understanding<br>• Domain classification (attendance, exams, fees, library)<br>• Entity extraction & ChromaDB hybrid retrieval |
-| **Policy Specialist Agent** | Apex University Policy Specialist | Rigorously audit regulations, evaluate amendments, detect conflicting circular directives, and identify policy gaps. | • Runs in an **isolated OS process** (Port 8001)<br>• Reached via **A2A Protocol**<br>• Cross-circular conflict analysis<br>• Policy gap identification |
+| **Policy Specialist Agent** | UniHelp Policy Specialist | Rigorously audit regulations, evaluate amendments, detect conflicting circular directives, and identify policy gaps. | • Runs in an **isolated OS process** (Port 8001)<br>• Reached via **A2A Protocol**<br>• Cross-circular conflict analysis<br>• Policy gap identification |
 | **Response Reviewer Agent** | Helpdesk Compliance & Grounding Reviewer | Audit proposed responses against retrieved passages for strict grounding, verify citations, and enforce staff approval. | • Grounding verification score<br>• Format citation verification `[doc \| ref \| section]`<br>• Mandates human approval for conflicts or gaps |
 
 ---
 
 ## 3. Architecture & Workflow State Machine (LangGraph)
 
-The system is coordinated via a compiled **LangGraph StateGraph** managing a shared `CampusHelpdeskState`:
+The system is coordinated via a compiled **LangGraph StateGraph** managing a shared `UniHelpDeskState`:
 
 ```mermaid
 flowchart TD
@@ -157,10 +157,10 @@ Official Policy Citations & Regulatory References:
 ```json
 {
   "name": "apex-policy-specialist",
-  "role": "Policy Specialist Agent",
+  "role": "UniHelp Policy Specialist Agent",
   "version": "1.0.0",
   "protocol_version": "a2a-v1",
-  "description": "Dedicated microservice agent for college policy interpretation and conflicting circular auditing.",
+  "description": "Dedicated microservice agent for student policy interpretation and conflicting circular auditing.",
   "capabilities": [
     "policy_interpretation",
     "conflict_detection",
@@ -270,7 +270,7 @@ Stored email record in `test_inbox/` delivered over real SMTP (`127.0.0.1:1025`)
   "recipients": [
     "stefan.salvatore@test.campus.edu"
   ],
-  "subject": "Apex Helpdesk Resolution (Staff Approved): [ENQ-D54139]",
+  "subject": "UniHelp Desk Resolution (Staff Approved): [ENQ-D54139]",
   "received_at": "2026-11-30T18:57:06.418290",
   "peer": "127.0.0.1:62104",
   "raw_sha256": "283a52a9629eecbb19a86a60be6d11629853a5c1eebe143b8110b98eb6c78a05",
@@ -294,8 +294,8 @@ Stored email record in `test_inbox/` delivered over real SMTP (`127.0.0.1:1025`)
 ### 8.1 Environment Setup
 ```powershell
 # 1. Clone repository
-git clone https://github.com/Harshavardhan0507/AGENTIC_2.git
-cd AGENTIC_2
+git clone https://github.com/bjeevanreddy751/assignment2.git
+cd assignment2
 
 # 2. Create and activate virtual environment
 python -m venv .venv
