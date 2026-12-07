@@ -56,23 +56,23 @@ The system is coordinated via a compiled **LangGraph StateGraph** managing a sha
 
 ```mermaid
 flowchart TD
-    Start([Student Enquiry]) --> EnquiryNode["1. Enquiry Intake Node\n(CrewAI Enquiry Agent + ChromaDB RAG)"]
-    EnquiryNode --> A2ANode["2. A2A Protocol Consultation Node\n(HTTP to Policy Specialist in Separate Process :8001)"]
-    A2ANode --> ReviewerNode["3. Response Reviewer Node\n(CrewAI Reviewer Agent: Grounding & Citation Audit)"]
-    
-    ReviewerNode --> RouterDecision{Router: Requires Staff Approval?\n(Conflict Flag OR Missing Evidence?)}
-    
-    RouterDecision -->|YES: Conflict / Gap Detected| StaffNode["4A. Escalate to Staff Node\n(Status: AWAITING_STAFF_APPROVAL)"]
-    RouterDecision -->|NO: Unambiguous| FinalizeNode["4B. Finalize Grounded Response\n(Status: RESOLVED)"]
-    
-    StaffNode --> StaffPortal["Human Staff Adjudication Portal\n(Dean / Registrar Review & Override)"]
-    StaffPortal -->|Staff Approval Applied| ApprovedStatus["Status: APPROVED_BY_STAFF"]
+    Start(["Student Enquiry"]) --> EnquiryNode["1. Enquiry Intake Node<br/>(CrewAI Enquiry Agent + ChromaDB RAG)"]
+    EnquiryNode --> A2ANode["2. A2A Protocol Consultation Node<br/>(HTTP to Policy Specialist in Separate Process :8001)"]
+    A2ANode --> ReviewerNode["3. Response Reviewer Node<br/>(CrewAI Reviewer Agent: Grounding & Citation Audit)"]
+
+    ReviewerNode --> RouterDecision{"Router: Requires Staff Approval?<br/>Conflict Flag OR Missing Evidence?"}
+
+    RouterDecision -->|"YES: Conflict / Gap Detected"| StaffNode["4A. Escalate to Staff Node<br/>(Status: AWAITING_STAFF_APPROVAL)"]
+    RouterDecision -->|"NO: Unambiguous"| FinalizeNode["4B. Finalize Grounded Response<br/>(Status: RESOLVED)"]
+
+    StaffNode --> StaffPortal["Human Staff Adjudication Portal<br/>(Dean / Registrar Review & Override)"]
+    StaffPortal -->|"Staff Approval Applied"| ApprovedStatus["Status: APPROVED_BY_STAFF"]
     ApprovedStatus --> Dispatcher
-    
+
     FinalizeNode --> Dispatcher["Real SMTP Dispatcher (:1025)"]
-    Dispatcher --> TestInbox[("Physical Test Inbox\n(test_inbox/*.json, *.eml)")]
-    TestInbox --> Verifier["Receipt Verifier\n(SHA-256 Hash + Citation Extraction)"]
-    Verifier --> Ledger[("n8n Audit Ledger\nlogs/n8n_outcomes.jsonl")]
+    Dispatcher --> TestInbox[("Physical Test Inbox<br/>test_inbox/*.json, *.eml")]
+    TestInbox --> Verifier["Receipt Verifier<br/>(SHA-256 Hash + Citation Extraction)"]
+    Verifier --> Ledger[("n8n Audit Ledger<br/>logs/n8n_outcomes.jsonl")]
 ```
 
 ---

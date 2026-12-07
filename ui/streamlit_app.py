@@ -139,14 +139,85 @@ st.set_page_config(
 # Custom Styling
 st.markdown("""
 <style>
-    .main-header { font-size: 2.2rem; font-weight: 700; color: #1E3A8A; margin-bottom: 0.2rem; }
-    .sub-header { font-size: 1.1rem; color: #4B5563; margin-bottom: 1.5rem; }
-    .badge-ok { background-color: #DEF7EC; color: #03543F; padding: 4px 10px; border-radius: 6px; font-weight: 600; font-size: 0.85rem; }
-    .badge-warn { background-color: #FEF08A; color: #713F12; padding: 4px 10px; border-radius: 6px; font-weight: 600; font-size: 0.85rem; }
-    .badge-danger { background-color: #FDE8E8; color: #9B1C1C; padding: 4px 10px; border-radius: 6px; font-weight: 600; font-size: 0.85rem; }
-    .card { background-color: #F9FAFB; border: 1px solid #E5E7EB; border-radius: 8px; padding: 16px; margin-bottom: 12px; }
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+
+    html, body, [class*="css"] { font-family: 'Inter', system-ui, sans-serif; }
+    .block-container { padding-top: 2rem; max-width: 1240px; }
+
+    .hero {
+        background: linear-gradient(120deg, #1E3A8A 0%, #4338CA 55%, #7C3AED 100%);
+        border-radius: 16px; padding: 26px 30px; margin-bottom: 18px;
+        box-shadow: 0 10px 30px rgba(30, 58, 138, 0.22);
+    }
+    .hero h1 { color: #FFFFFF; font-size: 1.95rem; font-weight: 800; margin: 0 0 6px 0; letter-spacing: -0.02em; }
+    .hero p { color: #DBEAFE; font-size: 1rem; margin: 0; }
+
+    .pill {
+        display: inline-flex; align-items: center; gap: 6px;
+        padding: 4px 12px; border-radius: 999px;
+        font-size: 0.78rem; font-weight: 700; letter-spacing: 0.01em;
+        border: 1px solid transparent;
+    }
+    .pill-ok   { background: #DCFCE7; color: #166534; border-color: #BBF7D0; }
+    .pill-warn { background: #FEF3C7; color: #92400E; border-color: #FDE68A; }
+    .pill-bad  { background: #FEE2E2; color: #991B1B; border-color: #FECACA; }
+    .pill-info { background: #E0E7FF; color: #3730A3; border-color: #C7D2FE; }
+
+    .card {
+        background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px;
+        padding: 18px 20px; margin-bottom: 14px;
+        box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+    }
+    .card h3 { margin-top: 0; font-size: 1.02rem; font-weight: 700; color: #111827; }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 18px; }
+    .kpi {
+        background: #FFFFFF; border: 1px solid #E5E7EB; border-radius: 12px;
+        padding: 14px 16px; box-shadow: 0 1px 3px rgba(16, 24, 40, 0.06);
+    }
+    .kpi .label { font-size: 0.74rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: #6B7280; }
+    .kpi .value { font-size: 1.7rem; font-weight: 800; color: #1E3A8A; line-height: 1.2; }
+
+    [data-testid="stSidebar"] { background: #0F172A; }
+    [data-testid="stSidebar"] p, [data-testid="stSidebar"] h1,
+    [data-testid="stSidebar"] h2, [data-testid="stSidebar"] h3,
+    [data-testid="stSidebar"] li, [data-testid="stSidebar"] span { color: #E2E8F0; }
+    [data-testid="stSidebar"] .stCaption, [data-testid="stSidebar"] small { color: #94A3B8 !important; }
+    [data-testid="stSidebar"] hr { border-color: #1E293B; }
+    [data-testid="stAlert"] p, [data-testid="stAlert"] span, [data-testid="stAlert"] div { color: #111827; }
+
+    .stButton > button {
+        border-radius: 10px; font-weight: 600; transition: transform 0.08s ease, box-shadow 0.15s ease;
+    }
+    .stButton > button:hover { transform: translateY(-1px); box-shadow: 0 6px 16px rgba(30, 58, 138, 0.18); }
+    .stButton > button[kind="primary"] {
+        background: linear-gradient(120deg, #1E3A8A, #4338CA); border: none;
+    }
+
+    [data-testid="stTabs"] [data-baseweb="tab"] { font-weight: 600; }
+    [data-testid="stTabs"] [aria-selected="true"] { color: #1E3A8A; }
+    div[data-testid="stExpander"] { border-radius: 12px; border-color: #E5E7EB; }
+    code { border-radius: 6px; }
 </style>
 """, unsafe_allow_html=True)
+
+
+def status_pill(status: str) -> str:
+    """Render a workflow status as a colored pill."""
+    label = (status or "UNKNOWN").replace("_", " ").title()
+    if status in ("RESOLVED", "APPROVED_BY_STAFF"):
+        cls, icon = "pill-ok", "✓"
+    elif status == "AWAITING_STAFF_APPROVAL":
+        cls, icon = "pill-warn", "⏳"
+    elif status in ("INITIALIZED", "ANALYZING", "CONSULTING_A2A", "REVIEWING"):
+        cls, icon = "pill-info", "•"
+    else:
+        cls, icon = "pill-bad", "!"
+    return f"<span class='pill {cls}'>{icon} {label}</span>"
+
+
+def kpi_card(label: str, value) -> str:
+    return f"<div class='kpi'><div class='label'>{label}</div><div class='value'>{value}</div></div>"
 
 # Ensure services running
 start_smtp_server()
@@ -159,8 +230,7 @@ with st.sidebar:
     st.caption("Agentic Helpdesk with CrewAI, LangGraph, A2A Protocol & n8n")
     
     st.markdown("### 🔌 System Services")
-    col_s1, col_s2 = st.columns(2)
-    
+
     # Check A2A Specialist
     specialist_card = a2a_client.get_agent_card()
     if specialist_card:
@@ -192,8 +262,12 @@ with st.sidebar:
         st.markdown(f"{'✅' if ok else '⚠️'} **{label}**")
 
 # --- MAIN APP TABS ---
-st.markdown('<div class="main-header">🎓 Apex University Campus Helpdesk Assistant</div>', unsafe_allow_html=True)
-st.markdown('<div class="sub-header">Automated regulations advisory with multi-agent policy audit, conflict detection, and staff approval routing</div>', unsafe_allow_html=True)
+st.markdown("""
+<div class="hero">
+    <h1>🎓 Apex University Campus Helpdesk Assistant</h1>
+    <p>Automated regulations advisory with multi-agent policy audit, conflict detection, and staff approval routing</p>
+</div>
+""", unsafe_allow_html=True)
 
 tabs = st.tabs([
     "📝 Student Enquiry",
@@ -214,8 +288,17 @@ if "student_question_input" not in st.session_state:
 
 # --- TAB 1: STUDENT ENQUIRY ---
 with tabs[0]:
+    _all = list(st.session_state.enquiries.values())
+    _kpis = "".join([
+        kpi_card("Enquiries", len(_all)),
+        kpi_card("Resolved", sum(1 for e in _all if e.get("workflow_status") in ("RESOLVED", "APPROVED_BY_STAFF"))),
+        kpi_card("Awaiting Staff", sum(1 for e in _all if e.get("workflow_status") == "AWAITING_STAFF_APPROVAL")),
+        kpi_card("Emails Verified", sum(1 for e in _all if (e.get("delivery_proof") or {}).get("verified"))),
+    ])
+    st.markdown(f"<div class='kpi-grid'>{_kpis}</div>", unsafe_allow_html=True)
+
     st.subheader("Submit Campus Enquiry")
-    
+
     st.markdown("**Quick Preset Scenarios:**")
     preset_cols = st.columns(4)
     
@@ -259,9 +342,12 @@ with tabs[0]:
         st.markdown("---")
         st.markdown(f"### 📋 Processing Results for Query: `{enq['query_id']}`")
         
-        status_color = "badge-ok" if enq["workflow_status"] in ["RESOLVED", "APPROVED_BY_STAFF"] else "badge-warn"
-        n8n_badge = " | **n8n Execution:** `Triggered`" if enq.get("n8n_triggered") else ""
-        st.markdown(f"**Category:** `{enq['category'].upper()}` | **Workflow Status:** <span class='{status_color}'>{enq['workflow_status']}</span>{n8n_badge}", unsafe_allow_html=True)
+        n8n_badge = " <span class='pill pill-info'>⚡ n8n Triggered</span>" if enq.get("n8n_triggered") else ""
+        st.markdown(
+            f"<span class='pill pill-info'>🏷️ {enq['category'].upper()}</span>&nbsp; "
+            f"{status_pill(enq['workflow_status'])}{n8n_badge}",
+            unsafe_allow_html=True,
+        )
 
         if enq.get("has_conflict"):
             st.warning("⚠️ **CONFLICTING CIRCULARS DETECTED BY SPECIALIST**: This inquiry involves overlapping or contradictory university circulars. The system has automatically escalated this case to human staff for adjudication.")
@@ -295,7 +381,7 @@ with tabs[0]:
         # Verified Delivery Proof
         if enq.get("delivery_proof") and enq["delivery_proof"].get("verified"):
             proof = enq["delivery_proof"]
-            st.success(f"🎉 **REAL EMAIL DELIVERED & VERIFIED IN TEST INBOX**")
+            st.success("🎉 **REAL EMAIL DELIVERED & VERIFIED IN TEST INBOX**")
             p_col1, p_col2 = st.columns(2)
             p_col1.markdown(f"- **Message ID:** `{proof['message_id']}`\n- **Recipient:** `{proof['recipient']}`")
             p_col2.markdown(f"- **SHA-256 Hash:** `{proof['sha256_hash'][:16]}...`\n- **Received At:** `{proof['received_at']}`")
@@ -359,12 +445,16 @@ with tabs[2]:
     if not pending_enquiries:
         st.success("✨ No pending enquiries require staff approval right now. Submit Scenario 2, 3, or 4 from Tab 1 to test human-in-the-loop escalation!")
     else:
-        st.warning(f"🔔 You have {len(pending_enquiries)} enquiry awaiting staff determination.")
+        st.warning(f"🔔 You have {len(pending_enquiries)} enquir{'y' if len(pending_enquiries) == 1 else 'ies'} awaiting staff determination.")
         for p in pending_enquiries:
-            with st.container():
-                st.markdown(f"### Case: `{p['query_id']}` | Student: {p['student_name']} ({p['student_id']})")
+            with st.container(border=True):
+                st.markdown(
+                    f"<span class='pill pill-warn'>⏳ {p['query_id']}</span> "
+                    f"<span class='pill pill-info'>👤 {p['student_name']} · {p['student_id']}</span>",
+                    unsafe_allow_html=True,
+                )
                 st.markdown(f"**Student Question:** *\"{p['question']}\"*")
-                
+
                 if p.get("has_conflict"):
                     st.error(f"⚠️ **Conflict Reason:** {p.get('conflict_summary')}")
                     st.markdown("**Conflicting Clauses:**")
@@ -398,7 +488,7 @@ with tabs[3]:
     st.caption("Receives actual MIME RFC-822 emails sent via SMTP. Verifies physical receipt beyond simple send-node status.")
 
     messages = get_inbox_messages()
-    
+
     col_ib1, col_ib2 = st.columns([1, 1])
     col_ib1.metric("Total Messages Delivered", len(messages))
     if col_ib2.button("🔄 Refresh Inbox"):
@@ -425,8 +515,9 @@ with tabs[4]:
     doc_choice = st.selectbox("Select Document to View:", [d.name for d in doc_files])
     if doc_choice:
         chosen_file = DOCS_DIR / doc_choice
-        st.markdown(f"### File: `{doc_choice}`")
-        st.markdown(chosen_file.read_text(encoding="utf-8"))
+        st.markdown(f"#### 📄 `{doc_choice}`")
+        with st.container(border=True):
+            st.markdown(chosen_file.read_text(encoding="utf-8"))
 
 # --- TAB 6: N8N AUTOMATION HUB ---
 with tabs[5]:
